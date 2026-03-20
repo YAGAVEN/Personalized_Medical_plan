@@ -114,7 +114,7 @@ docker run --name medai-postgres \
 ```bash
 # Install Ollama: https://ollama.ai
 ollama serve
-ollama pull llama3
+ollama pull tinyllama
 ```
 
 5. **Configure environment**
@@ -326,7 +326,7 @@ Key settings in `.env`:
 
 ```bash
 # LLM Configuration
-OLLAMA_MODEL=llama3                    # or: meditron, mistral
+OLLAMA_MODEL=tinyllama                    # or: meditron, mistral
 GEMINI_MODEL=gemini-1.5-pro            # or: gemini-1.5-flash
 LLM_COMPLEXITY_THRESHOLD=70            # 0-100 (higher = more Gemini)
 

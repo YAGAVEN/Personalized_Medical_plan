@@ -31,7 +31,7 @@ class Settings(BaseSettings):
     
     # Ollama
     ollama_base_url: str = Field(default="http://localhost:11434", alias="OLLAMA_BASE_URL")
-    ollama_model: str = Field(default="llama3", alias="OLLAMA_MODEL")
+    ollama_model: str = Field(default="tinyllama", alias="OLLAMA_MODEL")
     ollama_timeout: int = Field(default=60, alias="OLLAMA_TIMEOUT")
     
     # Gemini

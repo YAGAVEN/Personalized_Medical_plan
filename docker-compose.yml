@@ -44,7 +44,7 @@ services:
     command: >
       sh -c "ollama serve & 
              sleep 5 && 
-             ollama pull llama3 &&
+             ollama pull tinyllama &&
              tail -f /dev/null"
 
   # FastAPI Application

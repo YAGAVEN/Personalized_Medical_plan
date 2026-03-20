@@ -12,14 +12,14 @@ alembic==1.13.1
 
 # LLM & AI
 google-generativeai==0.3.2
-httpx==0.26.0
+httpx==0.25.2
 ollama==0.1.6
 
 # Embeddings & Vector Store
 sentence-transformers==2.3.1
-faiss-cpu==1.7.4
+faiss-cpu==1.8.0
 numpy==1.26.3
-torch==2.1.2
+torch==2.2.2
 
 # Data Processing
 pandas==2.1.4
@@ -34,7 +34,7 @@ loguru==0.7.2
 # Testing
 pytest==7.4.4
 pytest-asyncio==0.23.3
-httpx==0.26.0
+httpx==0.25.2
 
 # Type checking
 mypy==1.8.0

@@ -50,7 +50,7 @@ echo "Checking Ollama..."
 if ! curl -s http://localhost:11434/api/tags > /dev/null 2>&1; then
     echo "⚠️  Ollama not running!"
     echo "Please start Ollama: ollama serve"
-    echo "Then pull model: ollama pull llama3"
+    echo "Then pull model: ollama pull tinyllama"
     read -p "Press enter when Ollama is ready..."
 fi
 

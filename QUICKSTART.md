@@ -167,7 +167,7 @@ docker-compose up -d
 docker-compose logs ollama
 
 # Manually pull model
-docker-compose exec ollama ollama pull llama3
+docker-compose exec ollama ollama pull tinyllama
 ```
 
 ### Database Issues

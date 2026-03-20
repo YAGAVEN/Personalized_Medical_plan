@@ -105,7 +105,7 @@ docker run --name medai-postgres \
 
 # 4. Setup Ollama
 ollama serve
-ollama pull llama3
+ollama pull tinyllama
 
 # 5. Configure
 cp .env.example .env
