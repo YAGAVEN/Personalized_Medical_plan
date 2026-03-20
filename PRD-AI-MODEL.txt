@@ -1,0 +1,62 @@
+📄 DOCUMENT 1: AI MODEL ENGINE (INTELLIGENCE LAYER)
+🧾 PRODUCT REQUIREMENTS DOCUMENT (PRD) – AI MODEL
+1. Vision
+
+To build a grounded, multi-modal AI reasoning engine that synthesizes genomic, clinical, and longitudinal patient data to generate personalized, evidence-based treatment pathways.
+
+2. Target Audience
+
+Clinical Researchers
+
+Specialist Physicians
+
+3. Key MVP Features
+3.1 Multi-Modal Embedding
+
+Supports:
+
+Structured EHR data (labs, vitals)
+
+Genomic data (Polygenic Risk Scores - PRS)
+
+Unified embedding space for heterogeneous data
+
+3.2 Retrieval-Augmented Generation (RAG)
+
+Ground responses in large-scale medical corpus (e.g., PubMed abstracts)
+
+Reduce hallucinations via retrieval grounding
+
+3.3 Chain of Retrieval (Verification Pipeline)
+
+Multi-step reasoning (6-step validation pipeline)
+
+Separates claims and verifies each against peer-reviewed sources
+
+3.4 Evidence Citation
+
+Outputs must include:
+
+Journal references
+
+Study links
+
+Clinical guidelines
+
+4. User Stories
+
+As a physician, I want AI-generated recommendations with cited medical literature so I can verify them.
+
+As a researcher, I want genetic data (PRS) to influence treatment suggestions such as drug dosage.
+
+As a clinician, I want transparent reasoning behind AI outputs.
+
+5. Success Metrics
+
+Correctness Rate: > 90%
+
+Harm Rate: < 0.5%
+
+Latency: < 3 seconds
+
+Citation Accuracy: > 95%

@@ -1,0 +1,138 @@
+SOFTWARE REQUIREMENTS SPECIFICATION (SRS) – AI MODEL
+1. System Overview
+
+Hybrid AI system combining:
+
+Large Language Models (LLMs)
+
+Retrieval-Augmented Generation (RAG)
+
+Multi-modal fusion
+
+2. Model Architecture
+
+Base Models:
+
+Fine-tuned Meditron-70B OR MedGemma
+
+Augmented with:
+
+Retrieval system (vector DB)
+
+Cross-modal fusion layer (MFAttention)
+
+3. Functional Requirements
+3.1 Data Fusion (Multi-Modal)
+
+Implement cross-modal attention (MFAttention)
+
+Handle missing modalities:
+
+If genomic data missing → fallback to clinical signals
+
+If imaging missing → use notes + labs
+
+3.2 Diagnostic Mapping Function
+
+The system must compute:
+
+𝐹
+:
+𝑥
+↦
+𝑦
+=
+(
+𝑃
+(
+𝐷
+1
+∣
+𝑥
+)
+,
+𝑃
+(
+𝐷
+2
+∣
+𝑥
+)
+,
+…
+,
+𝑃
+(
+𝐷
+𝑁
+∣
+𝑥
+)
+)
+F:x↦y=(P(D
+1
+	​
+
+∣x),P(D
+2
+	​
+
+∣x),…,P(D
+N
+	​
+
+∣x))
+
+Where:
+
+x = patient data (EHR + genomic + history)
+
+y = probability distribution over diseases
+
+3.3 Retrieval Pipeline
+
+Query expansion
+
+Semantic search over medical corpus
+
+Re-ranking based on relevance
+
+Evidence grounding
+
+3.4 Explainability
+
+Feature attribution:
+
+Lab values importance
+
+Genetic marker influence
+
+Provide reasoning traces
+
+4. Non-Functional Requirements
+
+Latency: < 3 seconds
+
+Scalability: Handle concurrent clinical queries
+
+Reliability: > 99.9% uptime
+
+Safety: Strict hallucination minimization
+
+5. Evaluation Framework
+
+Use HAICEF Framework:
+
+Safety: 21%
+
+Trustworthiness: 39%
+
+Operational Effectiveness: 40%
+
+6. Risks & Constraints
+
+Data sparsity in genomic inputs
+
+Bias in training datasets
+
+Regulatory constraints (medical AI)
