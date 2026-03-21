@@ -2,7 +2,7 @@
 Ingestion Service
 Handle data ingestion for patients and medical corpus
 """
-from typing import List, Dict, Any
+from typing import List, Dict, Any, Optional
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from app.core.logging import logger

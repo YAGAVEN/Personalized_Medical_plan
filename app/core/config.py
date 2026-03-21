@@ -2,7 +2,7 @@
 Core Configuration Module
 Handles environment variables and application settings
 """
-from pydantic_settings import BaseSettings
+from pydantic_settings import BaseSettings, SettingsConfigDict
 from pydantic import Field
 from typing import Optional
 from functools import lru_cache
@@ -10,6 +10,14 @@ from functools import lru_cache
 
 class Settings(BaseSettings):
     """Application configuration settings"""
+
+    # Ignore non-modeled env vars (e.g., POSTGRES_* helpers) so startup is resilient.
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        case_sensitive=False,
+        extra="ignore",
+    )
     
     # Application
     app_name: str = Field(default="Personalized Medical AI", alias="APP_NAME")
@@ -79,12 +87,6 @@ class Settings(BaseSettings):
     log_rotation: str = Field(default="500 MB", alias="LOG_ROTATION")
     log_retention: str = Field(default="30 days", alias="LOG_RETENTION")
     
-    class Config:
-        env_file = ".env"
-        env_file_encoding = "utf-8"
-        case_sensitive = False
-
-
 @lru_cache()
 def get_settings() -> Settings:
     """Get cached settings instance"""

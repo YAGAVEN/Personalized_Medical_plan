@@ -4,10 +4,16 @@ Google Gemini API integration for complex reasoning
 """
 from typing import Optional, Dict, Any, List
 import google.generativeai as genai
-from tenacity import retry, stop_after_attempt, wait_exponential
+from tenacity import retry, stop_after_attempt, wait_exponential, retry_if_exception
+from google.api_core.exceptions import NotFound
 import asyncio
 from app.core.config import settings
 from app.core.logging import logger
+
+
+def _is_retryable_gemini_error(error: Exception) -> bool:
+    """Retry only transient failures, not invalid model errors."""
+    return not isinstance(error, NotFound)
 
 
 class GeminiClient:
@@ -36,6 +42,7 @@ class GeminiClient:
             raise
     
     @retry(
+        retry=retry_if_exception(_is_retryable_gemini_error),
         stop=stop_after_attempt(3),
         wait=wait_exponential(multiplier=1, min=2, max=10)
     )
@@ -76,27 +83,13 @@ class GeminiClient:
             
             generation_config.update(kwargs)
             
-            # Create model with system instruction if provided
-            if system_instruction:
-                model = genai.GenerativeModel(
-                    self.model_name,
-                    system_instruction=system_instruction
-                )
-            else:
-                model = self.model
-            
-            # Generate in thread pool (Gemini SDK is sync)
-            loop = asyncio.get_event_loop()
-            response = await loop.run_in_executor(
-                None,
-                lambda: model.generate_content(
-                    prompt,
-                    generation_config=generation_config
-                )
+            response = await self._generate_content(
+                prompt=prompt,
+                generation_config=generation_config,
+                system_instruction=system_instruction,
             )
             
-            # Extract response
-            text = response.text if hasattr(response, 'text') else ""
+            text = self._extract_text(response)
             
             # Token counting (approximate)
             tokens = len(text.split())
@@ -105,12 +98,135 @@ class GeminiClient:
                 "response": text,
                 "model": self.model_name,
                 "tokens": tokens,
-                "finish_reason": response.candidates[0].finish_reason.name if response.candidates else "STOP"
+                "finish_reason": self._extract_finish_reason(response)
             }
+
+        except NotFound as e:
+            fallback_response = await self._try_model_fallback(
+                prompt=prompt,
+                generation_config=generation_config,
+                system_instruction=system_instruction,
+            )
+            if fallback_response is not None:
+                text = self._extract_text(fallback_response)
+                tokens = len(text.split())
+                return {
+                    "response": text,
+                    "model": self.model_name,
+                    "tokens": tokens,
+                    "finish_reason": self._extract_finish_reason(fallback_response)
+                }
+            logger.error(f"Gemini model not found: {e}")
+            raise
         
         except Exception as e:
             logger.error(f"Gemini generation error: {e}")
             raise
+
+    async def _generate_content(
+        self,
+        prompt: str,
+        generation_config: Dict[str, Any],
+        system_instruction: Optional[str] = None,
+    ) -> Any:
+        """Run sync Gemini SDK generation in threadpool."""
+        if system_instruction:
+            model = genai.GenerativeModel(
+                self.model_name,
+                system_instruction=system_instruction
+            )
+        else:
+            model = self.model
+
+        loop = asyncio.get_event_loop()
+        return await loop.run_in_executor(
+            None,
+            lambda: model.generate_content(
+                prompt,
+                generation_config=generation_config
+            )
+        )
+
+    async def _try_model_fallback(
+        self,
+        prompt: str,
+        generation_config: Dict[str, Any],
+        system_instruction: Optional[str] = None,
+    ) -> Optional[Any]:
+        """Try alternate model names when configured model is unavailable."""
+        candidates = [
+            "gemini-1.5-pro",
+            "gemini-1.5-pro-latest",
+            "gemini-1.5-flash-latest",
+            "gemini-2.0-flash",
+            "gemini-2.5-flash",
+        ]
+
+        for candidate in candidates:
+            if candidate == self.model_name:
+                continue
+            try:
+                logger.warning(f"Trying Gemini fallback model: {candidate}")
+                if system_instruction:
+                    candidate_model = genai.GenerativeModel(
+                        candidate,
+                        system_instruction=system_instruction
+                    )
+                else:
+                    candidate_model = genai.GenerativeModel(candidate)
+
+                loop = asyncio.get_event_loop()
+                response = await loop.run_in_executor(
+                    None,
+                    lambda: candidate_model.generate_content(
+                        prompt,
+                        generation_config=generation_config
+                    )
+                )
+
+                # Persist successful model for future requests.
+                self.model_name = candidate
+                self.model = genai.GenerativeModel(candidate)
+                logger.info(f"Switched Gemini model to working fallback: {candidate}")
+                return response
+
+            except NotFound:
+                continue
+            except Exception as e:
+                logger.warning(f"Gemini fallback model {candidate} failed: {e}")
+
+        return None
+
+    def _extract_text(self, response: Any) -> str:
+        """Extract text safely from Gemini responses with multipart content."""
+        texts: List[str] = []
+
+        candidates = getattr(response, "candidates", None) or []
+        for candidate in candidates:
+            content = getattr(candidate, "content", None)
+            parts = getattr(content, "parts", None) or []
+            for part in parts:
+                text = getattr(part, "text", None)
+                if text:
+                    texts.append(text)
+
+        if texts:
+            return "\n".join(texts).strip()
+
+        return ""
+
+    def _extract_finish_reason(self, response: Any) -> str:
+        """Return finish reason if present, else a sensible default."""
+        candidates = getattr(response, "candidates", None) or []
+        if not candidates:
+            return "STOP"
+
+        finish_reason = getattr(candidates[0], "finish_reason", None)
+        if finish_reason is None:
+            return "STOP"
+
+        name = getattr(finish_reason, "name", None)
+        return name or str(finish_reason)
     
     async def chat(
         self,
@@ -165,7 +281,7 @@ class GeminiClient:
                 )
             )
             
-            text = response.text if hasattr(response, 'text') else ""
+            text = self._extract_text(response)
             tokens = len(text.split())
             
             return {

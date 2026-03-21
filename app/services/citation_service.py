@@ -2,7 +2,7 @@
 Citation Service
 Extract and format medical citations from responses
 """
-from typing import List, Dict, Any
+from typing import List, Dict, Any, Optional
 import re
 from app.core.logging import logger
 from app.models.schemas import CitationItem

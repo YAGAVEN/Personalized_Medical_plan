@@ -3,6 +3,7 @@ Database Connection and Session Management
 """
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
 from sqlalchemy.pool import NullPool
+from sqlalchemy.exc import ProgrammingError
 from typing import AsyncGenerator
 from app.core.config import settings
 from app.core.logging import logger
@@ -52,6 +53,16 @@ async def init_db():
         async with engine.begin() as conn:
             await conn.run_sync(Base.metadata.create_all)
         logger.info("Database tables created successfully")
+    except ProgrammingError as e:
+        error_text = str(e).lower()
+        if "permission denied for schema" in error_text or "insufficientprivilegeerror" in error_text:
+            logger.warning(
+                "Skipping automatic table creation due to insufficient schema privileges. "
+                "Grant CREATE on schema or pre-create tables via migration."
+            )
+            return
+        logger.error(f"Failed to initialize database: {e}")
+        raise
     except Exception as e:
         logger.error(f"Failed to initialize database: {e}")
         raise

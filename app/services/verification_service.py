@@ -3,7 +3,7 @@ Verification Service
 Chain-of-Retrieval 6-step verification pipeline
 Minimizes hallucinations through evidence-based validation
 """
-from typing import List, Dict, Any, Tuple
+from typing import List, Dict, Any, Tuple, Optional
 import re
 from app.core.config import settings
 from app.core.logging import logger
