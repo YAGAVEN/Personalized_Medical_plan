@@ -1,3 +1,7 @@
+# ===================================
+# BACKEND (Python/FastAPI)
+# ===================================
+
 # Python
 __pycache__/
 *.py[cod]
@@ -19,45 +23,152 @@ wheels/
 *.egg-info/
 .installed.cfg
 *.egg
+MANIFEST
 
 # Virtual Environment
 venv/
 ENV/
 env/
 .venv
+backend/venv/
+backend/ENV/
+backend/env/
+backend/.venv
+
+# Backend Data & Logs
+backend/data/faiss_index/
+backend/data/*.db
+backend/data/*.json
+backend/data/*.csv
+backend/logs/
+backend/*.log
+
+# Backend Testing
+backend/.pytest_cache/
+backend/.coverage
+backend/htmlcov/
+backend/.tox/
+
+# ===================================
+# FRONTEND (Node.js/React/Vite)
+# ===================================
+
+# Dependencies
+frontend/node_modules/
+frontend/.pnp
+frontend/.pnp.js
+
+# Production builds
+frontend/dist/
+frontend/build/
+
+# Development
+frontend/.vite/
+frontend/.next/
+frontend/out/
+
+# Testing
+frontend/coverage/
+frontend/.nyc_output
+frontend/.jest-cache/
+
+# Frontend Logs
+frontend/npm-debug.log*
+frontend/yarn-debug.log*
+frontend/yarn-error.log*
+frontend/pnpm-debug.log*
+frontend/lerna-debug.log*
+
+# Frontend Environment
+frontend/.env
+frontend/.env.local
+frontend/.env.development.local
+frontend/.env.test.local
+frontend/.env.production.local
+
+# Frontend Cache
+frontend/.cache/
+frontend/.parcel-cache/
+
+# ===================================
+# GENERAL
+# ===================================
 
 # Environment Variables
 .env
 .env.local
+.env.development.local
+.env.test.local
+.env.production.local
 
-# IDE
+# IDE & Editors
 .vscode/
 .idea/
 *.swp
 *.swo
 *~
+.sublime-project
+.sublime-workspace
 
-# Logs
-logs/
-*.log
-
-# Data
-data/faiss_index/
-data/*.db
-data/*.json
-data/*.csv
-
-# Testing
-.pytest_cache/
-.coverage
-htmlcov/
-.tox/
+# OS Generated Files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
 
 # Docker
 *.pid
 *.seed
 *.pid.lock
+.dockerignore
 
-# OS
-.DS_Store
-Thumbs.db
+# Session & Temporary Files
+*.tmp
+*.temp
+session_state/
+files/
+*.session
+.copilot/
+
+# Logs (Global)
+logs/
+*.log
+log/
+
+# Archives
+*.7z
+*.dmg
+*.gz
+*.iso
+*.jar
+*.rar
+*.tar
+*.zip
+
+# ===================================
+# PROJECT SPECIFIC
+# ===================================
+
+# AI Model Files (Large)
+*.h5
+*.pkl
+*.joblib
+*.bin
+*.pt
+*.pth
+*.onnx
+model_cache/
+embeddings_cache/
+
+# Database Files
+*.sqlite
+*.sqlite3
+*.db
+
+# Configuration overrides
+config/local.py
+config/production.py

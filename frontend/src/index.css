@@ -1,0 +1,54 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50;
+  }
+  
+  .btn-primary {
+    @apply btn bg-medical-600 text-white hover:bg-medical-700;
+  }
+  
+  .btn-secondary {
+    @apply btn bg-gray-100 text-gray-900 hover:bg-gray-200;
+  }
+  
+  .btn-hospital {
+    @apply btn bg-hospital-600 text-white hover:bg-hospital-700;
+  }
+  
+  .btn-patient {
+    @apply btn bg-patient-600 text-white hover:bg-patient-700;
+  }
+  
+  .card {
+    @apply rounded-lg border bg-white p-6 shadow-sm;
+  }
+  
+  .input {
+    @apply flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  
+  .medical-gradient {
+    @apply bg-gradient-to-br from-medical-500 to-medical-700;
+  }
+  
+  .hospital-gradient {
+    @apply bg-gradient-to-br from-hospital-500 to-hospital-700;
+  }
+  
+  .patient-gradient {
+    @apply bg-gradient-to-br from-patient-500 to-patient-700;
+  }
+}
